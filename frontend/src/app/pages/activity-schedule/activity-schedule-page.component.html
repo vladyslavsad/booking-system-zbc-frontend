@@ -1,0 +1,134 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Activities</h1>
+    <button mat-stroked-button type="button" (click)="loadSchedule()">Refresh</button>
+  </header>
+
+  <section class="filters">
+    @if (canUseActivityTypeFilter) {
+      <mat-form-field appearance="outline">
+        <mat-label>Activity type</mat-label>
+        <mat-select [(value)]="selectedActivityType">
+          <mat-option value="">All types</mat-option>
+          @for (type of activityTypeOptions; track type.value) {
+            <mat-option [value]="type.value">{{ type.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Date</mat-label>
+      <input matInput type="date" [(ngModel)]="selectedDate">
+    </mat-form-field>
+  </section>
+
+  @if (canManageSessions) {
+    <mat-card class="tool-card">
+      <mat-card-header>
+        <mat-card-title>Create session</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form class="form-grid" [formGroup]="sessionForm" (ngSubmit)="createSession()">
+          <mat-form-field appearance="outline">
+            <mat-label>Activity</mat-label>
+            <mat-select formControlName="activityId">
+              @for (activity of activities; track activity.id) {
+                <mat-option [value]="activity.id">{{ activity.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Location</mat-label>
+            <mat-select formControlName="locationId">
+              @for (location of locations; track location.id) {
+                <mat-option [value]="location.id">{{ location.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Start</mat-label>
+            <input matInput type="datetime-local" formControlName="startTimeUtc">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>End</mat-label>
+            <input matInput type="datetime-local" formControlName="endTimeUtc">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="wide-field">
+            <mat-label>Notes</mat-label>
+            <textarea matInput rows="2" formControlName="notes"></textarea>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSavingSession">
+              {{ isSavingSession ? 'Creating...' : 'Create' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (isLoading) {
+    <p class="empty-state">Loading sessions...</p>
+  } @else if (filteredSessions.length === 0) {
+    <p class="empty-state">No sessions found.</p>
+  } @else {
+    <section class="session-grid">
+      @for (session of filteredSessions; track session.id) {
+        <mat-card class="session-card">
+          <mat-card-header>
+            <mat-card-title>{{ session.activityName }}</mat-card-title>
+            <mat-card-subtitle>{{ session.locationName }}</mat-card-subtitle>
+          </mat-card-header>
+
+          <mat-card-content>
+            <dl>
+              <div>
+                <dt>Start</dt>
+                <dd>{{ session.startTimeUtc | date: 'medium' }}</dd>
+              </div>
+              <div>
+                <dt>End</dt>
+                <dd>{{ session.endTimeUtc | date: 'shortTime' }}</dd>
+              </div>
+              @if (activityTypeLabel(session); as typeLabel) {
+                <div>
+                  <dt>Type</dt>
+                  <dd>{{ typeLabel }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Slots</dt>
+                <dd>{{ availableSlots(session) }} / {{ session.capacity }}</dd>
+              </div>
+            </dl>
+
+            @if (session.notes) {
+              <p class="notes">{{ session.notes }}</p>
+            }
+          </mat-card-content>
+
+          <mat-card-actions align="end">
+            @if (canManageSessions) {
+              <button mat-button color="warn" type="button" (click)="deleteSession(session)">Delete</button>
+            }
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              [disabled]="activeBookingSessionId === session.id || availableSlots(session) === 0"
+              (click)="bookSession(session)"
+            >
+              {{ activeBookingSessionId === session.id ? 'Booking...' : 'Book' }}
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </section>
+  }
+</main>

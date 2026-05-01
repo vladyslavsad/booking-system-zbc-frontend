@@ -1,0 +1,8 @@
+.filters {
+  margin-bottom: 16px;
+}
+
+td:last-child,
+th:last-child {
+  text-align: right;
+}

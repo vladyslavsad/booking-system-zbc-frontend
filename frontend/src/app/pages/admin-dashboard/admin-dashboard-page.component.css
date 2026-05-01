@@ -1,0 +1,22 @@
+.tool-card {
+  margin-bottom: 20px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+}
+
+.role-field {
+  width: 140px;
+  margin: 8px 0;
+}
+
+td:last-child,
+th:last-child {
+  text-align: right;
+}
+
+.actions {
+  justify-content: flex-end;
+}

@@ -1,0 +1,41 @@
+<main class="page">
+  <header class="page-header">
+    <h1>My bookings</h1>
+    <button mat-stroked-button type="button" (click)="loadBookings()">Refresh</button>
+  </header>
+
+  @if (isLoading) {
+    <p class="empty-state">Loading bookings...</p>
+  } @else if (bookings.length === 0) {
+    <p class="empty-state">No bookings found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="bookings">
+        <ng-container matColumnDef="activityName">
+          <th mat-header-cell *matHeaderCellDef>Activity</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.activityName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sessionStartTimeUtc">
+          <th mat-header-cell *matHeaderCellDef>Session</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.sessionStartTimeUtc | date: 'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAtUtc">
+          <th mat-header-cell *matHeaderCellDef>Booked</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.createdAtUtc | date: 'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let booking">
+            <button mat-button color="warn" type="button" (click)="cancelBooking(booking)">Cancel</button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</main>

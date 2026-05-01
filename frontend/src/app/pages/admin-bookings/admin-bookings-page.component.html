@@ -1,0 +1,63 @@
+<main class="page">
+  <header class="page-header">
+    <h1>Bookings</h1>
+    <button mat-stroked-button type="button" (click)="loadBookings()">Refresh</button>
+  </header>
+
+  <section class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>User</mat-label>
+      <input matInput [(ngModel)]="userFilter">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Activity</mat-label>
+      <input matInput [(ngModel)]="activityFilter">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Date</mat-label>
+      <input matInput type="date" [(ngModel)]="selectedDate">
+    </mat-form-field>
+  </section>
+
+  @if (isLoading) {
+    <p class="empty-state">Loading bookings...</p>
+  } @else if (filteredBookings.length === 0) {
+    <p class="empty-state">No bookings found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="filteredBookings">
+        <ng-container matColumnDef="memberName">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.memberName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="activityName">
+          <th mat-header-cell *matHeaderCellDef>Activity</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.activityName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sessionStartTimeUtc">
+          <th mat-header-cell *matHeaderCellDef>Session</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.sessionStartTimeUtc | date: 'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAtUtc">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell *matCellDef="let booking">{{ booking.createdAtUtc | date: 'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let booking">
+            <button mat-button color="warn" type="button" (click)="deleteBooking(booking)">Delete</button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</main>

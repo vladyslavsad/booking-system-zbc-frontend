@@ -1,0 +1,21 @@
+<mat-toolbar color="primary">
+  <a mat-button routerLink="/activities" routerLinkActive="active-link">Activities</a>
+
+  @if (user$ | async; as user) {
+    @if (user.memberId) {
+      <a mat-button routerLink="/my-bookings" routerLinkActive="active-link">My bookings</a>
+    }
+
+    @if (user.roles.includes('Admin')) {
+      <a mat-button routerLink="/admin" routerLinkActive="active-link">Admin</a>
+      <a mat-button routerLink="/admin/bookings" routerLinkActive="active-link">Bookings</a>
+    }
+
+    <span class="spacer"></span>
+    <span class="user-label">{{ user.email || user.userName }}</span>
+    <button mat-stroked-button type="button" (click)="logout()">Logout</button>
+  } @else {
+    <span class="spacer"></span>
+    <a mat-stroked-button routerLink="/login" routerLinkActive="active-link">Login</a>
+  }
+</mat-toolbar>
